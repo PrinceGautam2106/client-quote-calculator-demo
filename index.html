@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftQuote — Instant Service Quote &amp; Booking Calculator</title>
+<style>
+  :root{--navy:#0f172a;--navy2:#1e293b;--accent:#2563eb;--accent-h:#1d4ed8;--bg:#f1f5f9;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--ok-bg:#ecfdf5;--ok-tx:#065f46;--ok-bd:#a7f3d0;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  body{background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px;display:flex;flex-direction:column;align-items:center;}
+  .wrap{width:100%;max-width:760px;background:var(--card);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.1);overflow:hidden;border:1px solid var(--border);}
+  .hdr{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 28px 24px;}
+  .hdr-badge{display:inline-block;background:rgba(37,99,235,.28);color:#93c5fd;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:10px;letter-spacing:.3px;}
+  .hdr h1{font-size:24px;line-height:1.25;margin-bottom:6px;}
+  .hdr p{color:#cbd5e1;font-size:14px;}
+  .body{padding:26px 28px;display:grid;gap:22px;}
+  .sec-lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;display:block;}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .tab{padding:11px 10px;border:1.5px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);transition:.15s;text-align:center;}
+  .tab:hover{border-color:var(--accent);}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .val-pill{background:#eff6ff;color:var(--accent);font-weight:700;font-size:14px;padding:4px 10px;border-radius:8px;}
+  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:6px;}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;}
+  .toggle-grp{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .urg-btn{padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);transition:.15s;}
+  .urg-btn.active{border-color:var(--accent);background:#eff6ff;color:var(--accent);}
+  .addons{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+  .addon{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;user-select:none;}
+  .addon input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;}
+  .quote-box{background:#f8fafc;border:1.5px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;}
+  .quote-lbl{font-size:13px;color:var(--muted);font-weight:600;}
+  .quote-price{font-size:32px;font-weight:800;color:var(--navy);letter-spacing:-.5px;margin:2px 0;}
+  .quote-meta{font-size:14px;color:var(--accent);font-weight:600;}
+  .lead-card{border-top:1px solid var(--border);padding-top:20px;}
+  .lead-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;}
+  .field input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;outline:none;}
+  .field input:focus{border-color:var(--accent);}
+  .submit-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s;}
+  .submit-btn:hover{background:var(--accent-h);}
+  .confirm{display:none;margin-top:14px;padding:14px 16px;background:var(--ok-bg);color:var(--ok-tx);border:1px solid var(--ok-bd);border-radius:10px;font-size:14px;line-height:1.45;}
+  .ftr{background:#f8fafc;border-top:1px solid var(--border);padding:14px 28px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;}
+  .ftr a{color:var(--accent);text-decoration:none;font-weight:600;}
+  .ftr a:hover{text-decoration:underline;}
+  @media(max-width:640px){.tabs,.toggle-grp,.lead-grid{grid-template-columns:1fr;}.hdr,.body,.ftr{padding-left:18px;padding-right:18px;}.quote-price{font-size:26px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <span class="hdr-badge">Interactive Client Demo</span>
+    <h1>SwiftQuote — Instant Service Quote &amp; Booking Calculator</h1>
+    <p>Select your service, project size, and options for an instant transparent estimate.</p>
+  </header>
+  <main class="body">
+    <div>
+      <span class="sec-lbl">1. Select Industry / Service</span>
+      <div class="tabs" id="serviceTabs">
+        <button type="button" class="tab active" data-svc="cleaning">Home Cleaning</button>
+        <button type="button" class="tab" data-svc="solar">Solar Consultation</button>
+        <button type="button" class="tab" data-svc="marketing">Digital Marketing</button>
+      </div>
+    </div>
+    <div>
+      <div class="row-between">
+        <span class="sec-lbl" style="margin:0;">2. Project / Property Size</span>
+        <span class="val-pill" id="sizeLabel">1,500 sq ft</span>
+      </div>
+      <input type="range" id="sizeRange" min="500" max="5000" step="100" value="1500">
+      <div class="scale"><span>500</span><span>2,750</span><span>5,000</span></div>
+    </div>
+    <div>
+      <span class="sec-lbl">3. Turnaround Urgency</span>
+      <div class="toggle-grp" id="urgencyGrp">
+        <button type="button" class="urg-btn active" data-urg="1">Standard Turnaround</button>
+        <button type="button" class="urg-btn" data-urg="1.2">Priority 48h (+20%)</button>
+      </div>
+    </div>
+    <div>
+      <span class="sec-lbl">4. Optional Add-Ons</span>
+      <div class="addons" id="addonsBox"></div>
+    </div>
+    <div class="quote-box">
+      <div>
+        <div class="quote-lbl">Estimated Price Range</div>
+        <div class="quote-price" id="priceOut">$210 – $260</div>
+        <div class="quote-meta" id="metaOut">Estimated duration: ~3.5 hours</div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);max-width:220px;">Updates live as you adjust size, urgency, or add-ons.</div>
+    </div>
+    <form class="lead-card" id="leadForm">
+      <span class="sec-lbl">Lock In This Quote</span>
+      <div class="lead-grid">
+        <div class="field"><label for="leadName">Full Name</label><input id="leadName" type="text" required placeholder="Alex Morgan"></div>
+        <div class="field"><label for="leadContact">Email or Phone</label><input id="leadContact" type="text" required placeholder="alex@company.com"></div>
+        <div class="field"><label for="leadDate">Preferred Date</label><input id="leadDate" type="date" required></div>
+      </div>
+      <button type="submit" class="submit-btn">Lock In This Quote</button>
+      <div class="confirm" id="confirmBox"></div>
+    </form>
+  </main>
+  <footer class="ftr">
+    <span>Embeddable demo built by <strong>Prince Gautam</strong></span>
+    <span>Live projects: <a href="https://getdepositrescue.com" target="_blank" rel="noopener">getdepositrescue.com</a> &bull; <a href="https://govtclear.com" target="_blank" rel="noopener">govtclear.com</a></span>
+  </footer>
+</div>
+<script>
+const CFG={
+  cleaning:{unit:"sq ft",base:90,rate:0.08,meta:s=>`Estimated duration: ~${(1.5+s/800).toFixed(1)} hours`,addons:[{id:"oven",name:"Deep Oven & Fridge (+$45)",cost:45},{id:"win",name:"Interior Windows (+$60)",cost:60},{id:"eco",name:"Eco-Friendly Supplies (+$25)",cost:25}]},
+  solar:{unit:"sq ft roof",base:450,rate:0.35,meta:s=>`Est. annual energy savings: ~$${Math.round(s*0.65).toLocaleString()}/yr`,addons:[{id:"drone",name:"3D Drone Roof Audit (+$150)",cost:150},{id:"bat",name:"Battery Storage Sizing (+$120)",cost:120},{id:"permit",name:"Permit Pre-Check (+$95)",cost:95}]},
+  marketing:{unit:"monthly units/leads",base:600,rate:0.45,meta:s=>`Est. campaign launch: ${s>2500?"7–10 days":"3–5 days"}`,addons:[{id:"seo",name:"Local SEO Audit (+$200)",cost:200},{id:"chat",name:"AI Lead-Capture Widget (+$250)",cost:250},{id:"crm",name:"CRM Webhook Setup (+$150)",cost:150}]}
+};
+let svc="cleaning",urg=1;
+const sizeEl=document.getElementById("sizeRange"),sizeLbl=document.getElementById("sizeLabel"),addonsBox=document.getElementById("addonsBox"),priceOut=document.getElementById("priceOut"),metaOut=document.getElementById("metaOut");
+function renderAddons(){
+  addonsBox.innerHTML=CFG[svc].addons.map(a=>`<label class="addon"><input type="checkbox" value="${a.cost}"> <span>${a.name}</span></label>`).join("");
+  addonsBox.querySelectorAll("input").forEach(cb=>cb.addEventListener("change",calc));
+}
+function calc(){
+  const s=+sizeEl.value,c=CFG[svc];
+  sizeLbl.textContent=`${s.toLocaleString()} ${c.unit}`;
+  let add=0;
+  addonsBox.querySelectorAll("input:checked").forEach(cb=>add+=+cb.value);
+  const mid=(c.base+s*c.rate+add)*urg;
+  const low=Math.round(mid*0.92),high=Math.round(mid*1.12);
+  priceOut.textContent=`$${low.toLocaleString()} – $${high.toLocaleString()}`;
+  metaOut.textContent=c.meta(s);
+}
+document.getElementById("serviceTabs").addEventListener("click",e=>{
+  const b=e.target.closest(".tab");if(!b)return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  b.classList.add("active");svc=b.dataset.svc;renderAddons();calc();
+});
+document.getElementById("urgencyGrp").addEventListener("click",e=>{
+  const b=e.target.closest(".urg-btn");if(!b)return;
+  document.querySelectorAll(".urg-btn").forEach(t=>t.classList.remove("active"));
+  b.classList.add("active");urg=+b.dataset.urg;calc();
+});
+sizeEl.addEventListener("input",calc);
+document.getElementById("leadForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=document.getElementById("leadName").value.trim(),ct=document.getElementById("leadContact").value.trim(),dt=document.getElementById("leadDate").value;
+  const box=document.getElementById("confirmBox");
+  box.innerHTML=`<strong>Quote Locked (Preview)!</strong> Thank you, ${n}. Your estimate of <strong>${priceOut.textContent}</strong> for <strong>${dt}</strong> is reserved. A confirmation preview would be sent to <strong>${ct}</strong>.`;
+  box.style.display="block";
+});
+renderAddons();calc();
+</script>
+</body>
+</html>
